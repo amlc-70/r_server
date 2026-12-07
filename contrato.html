@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contrato de Servicios - Electrónica ML</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <style>
+    /* Estilos específicos para el Canvas de la firma */
+    .canvas-firma-wrapper {
+      background: #fff;
+      border: 2px dashed var(--ml-border);
+      border-radius: var(--ml-radius);
+      position: relative;
+      margin: 15px 0;
+      height: 160px;
+    }
+
+    #canvas-firma {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .firma-hint {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #cbd5e1;
+      pointer-events: none;
+      font-size: 14px;
+    }
+
+    /* Ocultar el canvas si se sube una imagen */
+    .firma-oculta {
+      display: none !important;
+    }
+
+    /* Estilos para impresión o vista de PDF */
+    .contrato-para-pdf {
+      background: #fff;
+      color: #0f172a;
+      padding: 20px;
+    }
+
+    .contrato-para-pdf h1,
+    .contrato-para-pdf h2,
+    .contrato-para-pdf h3 {
+      color: #0f3d5c;
+    }
+
+    .contrato-para-pdf p,
+    .contrato-para-pdf li {
+      color: #1f2937;
+    }
+
+    #formulario-firma {
+      display: block;
+    }
+
+    /* Contenedor de ambas firmas lado a lado al imprimir */
+    .firmas-impresion-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      margin-top: 36px;
+    }
+
+    .firma-columna {
+      flex: 1 1 0;
+      max-width: 48%;
+    }
+
+    .firma-linea {
+      border-top: 1px solid #64748b;
+      padding-top: 6px;
+    }
+
+    .firma-img-resultado {
+      display: block;
+      width: 220px;
+      height: 80px;
+      max-width: 100%;
+      margin-bottom: 6px;
+      object-fit: contain;
+      background: #ffffff;
+    }
+
+    @media print {
+      #formulario-firma,
+      #contenedor-btn-imprimir,
+      .no-print {
+        display: none !important;
+      }
+
+      .firmas-impresion-grid {
+        display: flex !important;
+        flex-direction: row !important;
+        justify-content: space-between !important;
+        align-items: flex-end !important;
+        gap: 24px !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .firma-columna {
+        width: 48% !important;
+        max-width: 48% !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .firma-img-resultado {
+        display: block !important;
+        width: 220px !important;
+        height: 80px !important;
+        max-width: 100% !important;
+        margin-bottom: 6px !important;
+        object-fit: contain !important;
+      }
+
+      body,
+      #documento-contrato,
+      .contrato-para-pdf {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="ml-body ml-light-mode">
+
+  <!-- Barra superior -->
+  <header class="ml-surface ml-border-bottom ml-sticky no-print">
+    <div class="ml-page ml-bar ml-padding">
+      <a href="index.html" class="ml-bar-item ml-large" style="font-weight: 800;">
+        🛠️ <span class="ml-text-primary">Electrónica ML</span>
+      </a>
+      <nav class="ml-flex ml-align-center" style="margin-left: auto;">
+        <a href="index.html" class="ml-bar-item ml-button ml-round-small">Volver al Inicio</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="ml-page ml-padding-16">
+
+    <!-- Contenedor que se imprimirá / guardará como PDF -->
+    <div id="documento-contrato" class="ml-panel ml-surface ml-card-4 ml-round-large ml-padding-32 contrato-para-pdf">
+
+      <div class="ml-center ml-margin-bottom">
+        <h1 class="ml-xxlarge" style="margin-bottom: 5px;">CONTRATO DE PRESTACIÓN DE SERVICIOS</h1>
+        <p class="ml-large ml-text-muted">Soporte Técnico Remoto y Administración de Sistemas</p>
+      </div>
+
+      <!-- 1. PARTES -->
+      <h3 class="ml-large ml-border-bottom ml-padding-16">1. PARTES CONTRATANTES EL PRESTADOR</h3>
+      <p class="ml-justify">
+        <strong>EL PRESTADOR:</strong> ADRIAN MANUEL LOPEZ COSENZA, de nacionalidad venezolana, mayor de edad, titular de la Cédula de Identidad N° V-10.696.240, y con Registro Único de Información Fiscal (RIF) N° V-106962401, con domicilio fiscal en Calle Luis Correa, Casa Nro. 49, Urbanización Minifincas, Clarines, Estado Anzoátegui. En adelante, "Electrónica ML".
+      </p>
+      <p class="ml-justify">
+        <strong>EL CLIENTE:</strong> <span id="txt-cliente-nombre" style="border-bottom: 1px dashed #999; min-width: 150px; display: inline-block;">[Nombre por llenar]</span>, titular de la Cédula/RIF N° <span id="txt-cliente-rif" style="border-bottom: 1px dashed #999; min-width: 100px; display: inline-block;">[RIF por llenar]</span>.
+      </p>
+
+      <!-- 2. OBJETO -->
+      <h3 class="ml-large ml-border-bottom ml-padding-16">2. OBJETO DEL CONTRATO</h3>
+      <p class="ml-justify">
+        El Prestador se compromete a brindar servicios de soporte técnico remoto, administración de servidores, configuración de redes y/o seguridad perimetral (según el plan o evento cotizado), utilizando herramientas de acceso remoto seguro (RustDesk con servidor propio) y conexiones terminales SSH (Secure Shell / Intérprete de Órdenes Seguro).
+      </p>
+
+      <!-- 3. ALCANCE -->
+      <h3 class="ml-large ml-border-bottom ml-padding-16">3. MODALIDAD Y ALCANCE</h3>
+      <ul class="ml-ul">
+        <li><strong>Servicios por Hora/Evento:</strong> Se facturarán según la tarifa vigente acordada.</li>
+        <li><strong>Planes Mensuales:</strong> Incluyen bolsa de horas según el plan contratado. Las horas no consumidas no son acumulables.</li>
+        <li><strong>Exclusiones:</strong> No incluye soporte presencial ni reparación de hardware físico (salvo cotización aparte).</li>
+      </ul>
+
+      <!-- 4. OBLIGACIONES -->
+      <h3 class="ml-large ml-border-bottom ml-padding-16">4. OBLIGACIONES DEL PRESTADOR</h3>
+      <ul class="ml-ul">
+        <li>Ejecutar los servicios con la debida diligencia técnica y profesional.</li>
+        <li>Mantener la confidencialidad absoluta mediante un NDA (Non-Disclosure Agreement / Acuerdo de Confidencialidad).</li>
+        <li>Garantizar que las conexiones se realicen a través de su infraestructura propia y segura.</li>
+        <li>Emitir un reporte técnico de las actividades realizadas.</li>
+      </ul>
+
+      <!-- 5. PAGOS (CLÁUSULA CLAVE) -->
+      <h3 class="ml-large ml-border-bottom ml-padding-16" style="color: var(--ml-warning);">5. CONDICIONES COMERCIALES Y POLÍTICA DE PAGO</h3>
+      <div class="ml-conditions-box">
+        <ul style="margin: 0; padding-left: 20px;">
+          <li><strong>Política de Pago Anticipado (Regla de Oro):</strong> <strong>Ningún servicio se iniciará sin la confirmación previa del pago en su totalidad.</strong> El Prestador no agenda sesiones, no se conecta a servidores, ni realiza configuraciones hasta que los fondos estén verificados.</li>
+          <li><strong>Moneda:</strong> Facturación en USD. El monto en Bolívares (Bs) se calculará a la tasa oficial del BCV vigente al momento del pago.</li>
+          <li><strong>Pagos por evento/hora:</strong> Deben cancelarse en su totalidad <strong>antes</strong> de iniciar la conexión remota.</li>
+          <li><strong>Planes mensuales:</strong> Se cancelan por adelantado dentro de los primeros 3 días hábiles del mes. Si no se recibe el pago, el servicio se suspende automáticamente.</li>
+          <li><strong>Retenciones de IVA:</strong> El Prestador, bajo la condición de "No Especial", está sujeto a la retención del 100% del IVA por parte de los agentes de retención.</li>
+        </ul>
+      </div>
+
+      <!-- 6. ÉTICA -->
+      <h3 class="ml-large ml-border-bottom ml-padding-16">6. POLÍTICAS DE CUMPLIMIENTO Y ÉTICA</h3>
+      <p class="ml-justify">El Cliente acepta que Electrónica ML NO realiza las siguientes prácticas:</p>
+      <ul class="ml-ul">
+        <li>Instalación de software pirata o archivos alterados.</li>
+        <li>Configuración de sistemas para suplantación de identidad.</li>
+        <li>Configuración de routers para ISPs sin licencia de CONATEL.</li>
+        <li>Alojamiento en servidores de dudosa reputación.</li>
+      </ul>
+
+      <!-- 7. SLA -->
+      <h3 class="ml-large ml-border-bottom ml-padding-16">7. TIEMPOS DE RESPUESTA (SLA)</h3>
+      <p class="ml-justify">El Prestador se compromete a los siguientes SLA (Service Level Agreement / Acuerdo de Nivel de Servicio):</p>
+      <ul class="ml-ul">
+        <li>Emergencias (servidor caído): ≤ 1 hora (Plan Proactivo).</li>
+        <li>Incidencias estándar: ≤ 4 horas hábiles.</li>
+        <li>Solicitudes programadas: Según agenda acordada.</li>
+      </ul>
+
+      <!-- FIRMAS -->
+      <h3 class="ml-large ml-border-bottom ml-padding-16 ml-margin-top">8. ACEPTACIÓN Y FIRMA DIGITAL</h3>
+      <p class="ml-justify">
+        Al firmar este documento, el Cliente acepta todos los términos y condiciones aquí expuestos, de conformidad con la Ley sobre Mensajes de Datos y Firmas Electrónicas de Venezuela.
+      </p>
+
+      <!-- Formulario del Cliente -->
+      <div id="formulario-firma" class="ml-grid ml-grid-2 ml-margin-top">
+        <div>
+          <label class="ml-small" style="font-weight: 700;">Nombre Completo / Razón Social:</label>
+          <input id="input-nombre" type="text" class="ml-input ml-margin-bottom" placeholder="Ej: Juan Pérez / Mi Empresa C.A." required>
+
+          <label class="ml-small" style="font-weight: 700;">Cédula de Identidad o RIF:</label>
+          <input id="input-rif" type="text" class="ml-input ml-margin-bottom" placeholder="Ej: V-12345678 / J-123456789" required>
+
+          <label class="ml-small" style="font-weight: 700;">Correo Electrónico (para envío del contrato):</label>
+          <input id="input-email" type="email" class="ml-input ml-margin-bottom" placeholder="cliente@correo.com" required>
+        </div>
+
+        <div>
+          <label class="ml-small" style="font-weight: 700; display: block; margin-bottom: 8px;">Firma del Cliente:</label>
+
+          <div class="ml-flex ml-gap-8 ml-margin-bottom">
+            <button type="button" id="btn-tap-firma" class="ml-btn ml-primary ml-round-small ml-small ml-active">✍️ Firmar con el dedo (Tap)</button>
+            <button type="button" id="btn-subir-firma" class="ml-btn ml-surface-alt ml-border ml-round-small ml-small">📷 Subir Foto de Firma</button>
+          </div>
+
+          <!-- Área de firma táctil -->
+          <div id="wrapper-canvas" class="canvas-firma-wrapper">
+            <span class="firma-hint" id="hint-canvas">Firme aquí con su dedo</span>
+            <canvas id="canvas-firma"></canvas>
+          </div>
+
+          <!-- Input oculto para subir imagen -->
+          <input type="file" id="input-firma-img" accept="image/jpeg, image/png" class="ml-input ml-hide ml-margin-bottom">
+
+          <!-- Vista previa de la imagen subida -->
+          <div id="preview-firma-img" class="ml-hide ml-center ml-padding" style="border: 1px solid var(--ml-border); border-radius: 8px;">
+            <img id="img-firma-preview" src="" alt="Firma" style="max-height: 100px;">
+            <br>
+            <button type="button" id="btn-borrar-img" class="ml-btn ml-red ml-round-small ml-small ml-margin-top">Eliminar imagen y volver a firmar</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="contenedor-btn-imprimir" class="ml-center ml-margin-top no-print">
+        <button type="button" id="btn-generar-pdf" class="ml-btn ml-green ml-btn-3d ml-padding-large ml-large">
+          🖨️ Imprimir Contrato Firmado
+        </button>
+        <p class="ml-small ml-text-muted ml-margin-top">Al pulsar imprimir, podrá guardar el contrato como PDF o enviarlo a lopezcosenza@gmail.com para su validación final y firma por parte de Electrónica ML.</p>
+      </div>
+
+      <!-- Bloque de ambas firmas para impresión: Cliente (izquierda) y Prestador (derecha) -->
+      <div id="bloque-firmas-impresion" class="firmas-impresion-grid" style="display: none;">
+        <div id="firma-cliente-pdf" class="firma-columna"></div>
+
+        <div id="firma-proveedor-pdf" class="firma-columna">
+          <div class="firma-linea">
+            <strong style="display: block;">ADRIAN MANUEL LOPEZ COSENZA</strong>
+            <small style="display: block;">C.I. V-10.696.240</small>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // 1. Lógica del Canvas (Firma con el dedo)
+      const canvas = document.getElementById("canvas-firma");
+      const ctx = canvas.getContext("2d");
+      let dibujando = false;
+      let firmaRealizada = false;
+      let ultimaFirmaCapturada = "";
+
+      const aplicarEstilosTrazo = () => {
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = "#0f172a";
+      };
+
+      // Ajustar el tamaño real del canvas preservando si ya se dibujó algo
+      const ajustarCanvas = () => {
+        const ratio = Math.max(window.devicePixelRatio || 1, 1);
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        let respaldoData = null;
+        if (firmaRealizada && canvas.width > 0 && canvas.height > 0) {
+          respaldoData = canvas.toDataURL("image/png");
+        }
+
+        canvas.width = Math.round(rect.width * ratio);
+        canvas.height = Math.round(rect.height * ratio);
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        aplicarEstilosTrazo();
+
+        if (respaldoData) {
+          const imgRespaldo = new Image();
+          imgRespaldo.onload = () => {
+            ctx.drawImage(imgRespaldo, 0, 0, rect.width, rect.height);
+          };
+          imgRespaldo.src = respaldoData;
+        }
+      };
+
+      setTimeout(ajustarCanvas, 100);
+      window.addEventListener("resize", ajustarCanvas);
+
+      const obtenerCoordenadas = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const punto = e.touches && e.touches.length ? e.touches[0] : e;
+        const x = punto.clientX - rect.left;
+        const y = punto.clientY - rect.top;
+        return { x, y };
+      };
+
+      const empezarDibujo = (e) => {
+        if (e.cancelable) e.preventDefault();
+        dibujando = true;
+        aplicarEstilosTrazo();
+        const { x, y } = obtenerCoordenadas(e);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        document.getElementById("hint-canvas").style.display = "none";
+        firmaRealizada = true;
+      };
+
+      const dibujar = (e) => {
+        if (!dibujando) return;
+        if (e.cancelable) e.preventDefault();
+        const { x, y } = obtenerCoordenadas(e);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      };
+
+      const terminarDibujo = () => {
+        if (!dibujando) return;
+        dibujando = false;
+        ctx.closePath();
+        if (firmaRealizada) {
+          ultimaFirmaCapturada = canvas.toDataURL("image/png");
+        }
+      };
+
+      canvas.addEventListener("mousedown", empezarDibujo);
+      canvas.addEventListener("mousemove", dibujar);
+      window.addEventListener("mouseup", terminarDibujo);
+      canvas.addEventListener("touchstart", empezarDibujo, { passive: false });
+      canvas.addEventListener("touchmove", dibujar, { passive: false });
+      window.addEventListener("touchend", terminarDibujo);
+
+      // 2. Alternar entre Tap y Subir Foto
+      const btnTap = document.getElementById("btn-tap-firma");
+      const btnSubir = document.getElementById("btn-subir-firma");
+      const wrapperCanvas = document.getElementById("wrapper-canvas");
+      const inputImg = document.getElementById("input-firma-img");
+      const previewImgDiv = document.getElementById("preview-firma-img");
+      const imgPreview = document.getElementById("img-firma-preview");
+      const btnBorrarImg = document.getElementById("btn-borrar-img");
+
+      btnTap.addEventListener("click", () => {
+        btnTap.classList.add("ml-active");
+        btnSubir.classList.remove("ml-active");
+        wrapperCanvas.classList.remove("ml-hide");
+        inputImg.classList.add("ml-hide");
+        previewImgDiv.classList.add("ml-hide");
+        ajustarCanvas();
+      });
+
+      btnSubir.addEventListener("click", () => {
+        btnSubir.classList.add("ml-active");
+        btnTap.classList.remove("ml-active");
+        wrapperCanvas.classList.add("ml-hide");
+        inputImg.classList.remove("ml-hide");
+        inputImg.click();
+      });
+
+      inputImg.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            imgPreview.src = ev.target.result;
+            ultimaFirmaCapturada = ev.target.result;
+            previewImgDiv.classList.remove("ml-hide");
+            wrapperCanvas.classList.add("ml-hide");
+            firmaRealizada = true;
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+
+      btnBorrarImg.addEventListener("click", () => {
+        inputImg.value = "";
+        imgPreview.src = "";
+        ultimaFirmaCapturada = "";
+        previewImgDiv.classList.add("ml-hide");
+        btnTap.click();
+        firmaRealizada = false;
+      });
+
+      // 3. Preparar contrato e imprimir con window.print()
+      const btnGenerarPdf = document.getElementById("btn-generar-pdf");
+      const contenedorImprimir = document.getElementById("contenedor-btn-imprimir");
+      const bloqueFirmas = document.getElementById("bloque-firmas-impresion");
+      const firmaClientePdf = document.getElementById("firma-cliente-pdf");
+
+      const obtenerImagenFirmaActual = () => {
+        const usandoCanvas = !wrapperCanvas.classList.contains("ml-hide");
+        if (usandoCanvas) {
+          const dataActual = canvas.toDataURL("image/png");
+          return dataActual && dataActual.length > 100 ? dataActual : ultimaFirmaCapturada;
+        }
+        return imgPreview.src || ultimaFirmaCapturada;
+      };
+
+      const renderizarBloqueFirmas = (nombre, rif, imagenSrc) => {
+        firmaClientePdf.innerHTML = "";
+
+        if (imagenSrc) {
+          const imgFirmaFinal = document.createElement("img");
+          imgFirmaFinal.alt = "Firma del cliente";
+          imgFirmaFinal.className = "firma-img-resultado";
+          imgFirmaFinal.width = 220;
+          imgFirmaFinal.height = 80;
+          imgFirmaFinal.src = imagenSrc;
+          firmaClientePdf.appendChild(imgFirmaFinal);
+        }
+
+        const datosClienteDiv = document.createElement("div");
+        datosClienteDiv.className = "firma-linea";
+        datosClienteDiv.innerHTML = `
+          <strong style="display: block;">${nombre}</strong>
+          <small style="display: block;">${rif}</small>
+        `;
+
+        firmaClientePdf.appendChild(datosClienteDiv);
+      };
+
+      const restaurarVistaImpresion = () => {
+        document.getElementById("formulario-firma").style.display = "";
+        if (contenedorImprimir) contenedorImprimir.style.display = "";
+        if (bloqueFirmas) bloqueFirmas.style.display = "none";
+        if (firmaClientePdf) firmaClientePdf.innerHTML = "";
+
+        const elementoContrato = document.getElementById("documento-contrato");
+        elementoContrato.style.background = "";
+        elementoContrato.style.color = "";
+      };
+
+      window.addEventListener("afterprint", restaurarVistaImpresion);
+
+      btnGenerarPdf.addEventListener("click", async () => {
+        const nombre = document.getElementById("input-nombre").value.trim();
+        const rif = document.getElementById("input-rif").value.trim();
+        const email = document.getElementById("input-email").value.trim();
+
+        if (!nombre || !rif || !email) {
+          alert("Por favor, complete todos sus datos personales antes de continuar.");
+          return;
+        }
+
+        if (!firmaRealizada) {
+          alert("Por favor, firme el documento usando el dedo o suba una foto de su firma.");
+          return;
+        }
+
+        // Capturar firma ANTES de ocultar el formulario
+        const imagenFirmaData = obtenerImagenFirmaActual();
+
+        // Colocar datos en el texto del contrato
+        document.getElementById("txt-cliente-nombre").textContent = nombre;
+        document.getElementById("txt-cliente-rif").textContent = rif;
+
+        // Renderizar ambas firmas lado a lado
+        renderizarBloqueFirmas(nombre, rif, imagenFirmaData);
+        if (bloqueFirmas) {
+          bloqueFirmas.style.display = "flex";
+        }
+
+        // Ocultar formulario y botón de imprimir
+        document.getElementById("formulario-firma").style.display = "none";
+        if (contenedorImprimir) contenedorImprimir.style.display = "none";
+
+        // Forzar fondo blanco y texto oscuro para impresión
+        const elementoContrato = document.getElementById("documento-contrato");
+        elementoContrato.style.background = "#ffffff";
+        elementoContrato.style.color = "#0f172a";
+
+        const imgInsertada = firmaClientePdf.querySelector("img");
+        if (imgInsertada && typeof imgInsertada.decode === "function") {
+          try {
+            await imgInsertada.decode();
+          } catch (_) {
+            // Continuar aunque el navegador no soporte decode() en data URLs
+          }
+        }
+
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            window.print();
+          }, 120);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

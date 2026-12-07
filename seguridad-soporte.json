@@ -1,0 +1,45 @@
+{
+  "version": "1.0",
+  "canal": {
+    "proveedor": "Electrónica ML",
+    "telefono_e164": "584127452548",
+    "telefono_visible": "+58 412-7452548",
+    "base_url_wa": "https://wa.me/"
+  },
+  "limites": {
+    "rustdesk_id_min": 5,
+    "rustdesk_id_max": 20,
+    "descripcion_min": 10,
+    "descripcion_max": 900,
+    "max_lineas_descripcion": 15
+  },
+  "listas_permitidas": {
+    "equipo_so": [
+      "Windows 10 / 11",
+      "Linux (Debian / Ubuntu / Mint / BSD)",
+      "Móvil o Tablet Android",
+      "Servidor / Red / IpFire",
+      "macOS / iOS"
+    ],
+    "modalidad_atencion": [
+      "Soporte Remoto Nivel 1 ($8–$10/h)",
+      "Soporte Remoto Nivel 2 ($12–$15/h)",
+      "Asistencia guiada paso a paso",
+      "Servidores / Redes / IpFire",
+      "Plan Mensual PYME / Continuidad / Gestión"
+    ]
+  },
+  "reglas_seguridad": {
+    "rustdesk_id_regex": "^[0-9 ]{5,20}$",
+    "patrones_bloqueados": [
+      "<script",
+      "</script",
+      "javascript:",
+      "data:text/html",
+      "vbscript:",
+      "onload=",
+      "onerror="
+    ],
+    "max_enlaces_en_descripcion": 2
+  }
+}
